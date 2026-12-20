@@ -17,6 +17,7 @@ from keyless.auth import issue_session
 from keyless.tests.security_utils import (
 	PASSWORD,
 	delete_user,
+	get_2fa_cache,
 	http,
 	keyless_settings,
 	logged_in_user,
@@ -343,7 +344,7 @@ class TestSystemUserPasswordWithFrappe2FA(FrappeTestCase):
 			self.assertIn("tmp_id", body, "Frappe should ask for the second factor")
 			self.assertEqual(logged_in_user(client), "Guest", "no session before the second factor")
 
-			secret = frappe.safe_decode(frappe.cache.get(body["tmp_id"] + "_otp_secret"))
+			secret = get_2fa_cache(body["tmp_id"] + "_otp_secret")
 			_wait_for_fresh_totp_window()
 			http(
 				client,

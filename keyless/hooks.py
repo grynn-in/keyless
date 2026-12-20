@@ -5,7 +5,9 @@ app_description = "Passwordless accounts for the Frappe Framework — passkeys, 
 app_email = "deepak.pai@grynn.in"
 app_license = "mit"
 
-required_apps = ["frappe"]
+# Frappe itself is implicit. Listing it here makes Frappe's pilot refuse the app
+# (it expects every app named here in [tool.bench.frappe-dependencies], minus frappe).
+required_apps = []
 
 export_python_type_annotations = True
 

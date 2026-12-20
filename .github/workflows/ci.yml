@@ -15,7 +15,9 @@ permissions:
 jobs:
   tests:
     name: Tests (Frappe v${{ matrix.frappe }})
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-26.04 (ubuntu-latest since December 2026) has no Chromium for
+    # Playwright 1.56, which e2e/ pins; move with a Playwright bump (1.62+ supports it).
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -69,6 +71,10 @@ jobs:
           sudo apt-get install -y mariadb-client
           pip install frappe-bench
           npm install -g yarn
+          # The MariaDB client on ubuntu-26.04 requires TLS by default; the
+          # throwaway mariadb service container offers none. Frappe's own
+          # mariadb calls (bench new-site) read this file too.
+          printf '[client]\nskip-ssl\n' > ~/.my.cnf
           mysql --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
           mysql --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
 
