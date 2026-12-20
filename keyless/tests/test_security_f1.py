@@ -13,6 +13,7 @@ from frappe.tests.utils import FrappeTestCase
 from keyless import auth, password_policy
 from keyless.tests.security_utils import (
 	PASSWORD,
+	delete_2fa_cache,
 	delete_user,
 	http,
 	keyless_settings,
@@ -20,6 +21,7 @@ from keyless.tests.security_utils import (
 	make_user,
 	new_client,
 	reset_rate_limits,
+	set_2fa_cache,
 )
 
 USER = "kl-f1-user@example.com"
@@ -93,10 +95,10 @@ class TestJunkTmpId(FrappeTestCase):
 		tmp_id = secrets.token_hex(8)
 		frappe.local.form_dict = frappe._dict(usr=USER, tmp_id=tmp_id)
 		self.assertEqual(auth.password_login_name(), USER, "nothing cached: Frappe uses the form")
-		frappe.cache.set(tmp_id + "_usr", "Administrator")
-		self.addCleanup(frappe.cache.delete, tmp_id + "_usr", tmp_id + "_pwd")
+		set_2fa_cache(tmp_id + "_usr", "Administrator")
+		self.addCleanup(delete_2fa_cache, tmp_id + "_usr", tmp_id + "_pwd")
 		self.assertEqual(auth.password_login_name(), USER, "half cached: Frappe uses the form")
-		frappe.cache.set(tmp_id + "_pwd", "x")
+		set_2fa_cache(tmp_id + "_pwd", "x")
 		self.assertEqual(auth.password_login_name(), "Administrator", "both cached: Frappe uses the cache")
 
 	def test_on_login_refuses_like_a_wrong_password(self):
