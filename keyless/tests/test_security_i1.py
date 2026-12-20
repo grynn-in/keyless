@@ -38,6 +38,9 @@ class TestPepper(FrappeTestCase):
 		try:
 			with (
 				patch.dict(conf, {"secret_key": "not-a-pepper"}),
+				# Frappe 16 (from frappe 923e39ebb6) re-reads site_config.json before
+				# creating a key, so the file must look keyless too; older Frappe never calls it.
+				patch("frappe.get_site_config", return_value=frappe._dict()),
 				patch("frappe.installer.update_site_config") as save,
 			):
 				value = tokens.digest("123456")
