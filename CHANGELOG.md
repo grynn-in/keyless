@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `hooks.py` no longer lists `frappe` in `required_apps`. Frappe is always installed, so
+  nothing changes on a bench, but Frappe's pilot refused to install the app because of it
+  ("'keyless' requires ['frappe'] in hooks.py, but pyproject.toml's
+  [tool.bench.frappe-dependencies] doesn't declare them").
+
 ## 2.0.1 (13 October 2026)
 
 Security release. It fixes the follow-up audits of 10 October 2026 (F-1 to F-4, F-9) and
