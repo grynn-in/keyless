@@ -15,7 +15,9 @@ permissions:
 jobs:
   tests:
     name: Tests (Frappe v${{ matrix.frappe }})
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-26.04 (ubuntu-latest since December 2026) has no Chromium for
+    # Playwright 1.56, which e2e/ pins; move with a Playwright bump (1.62+ supports it).
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
